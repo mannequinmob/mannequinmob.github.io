@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>セッション一覧とメンダコ</title>
+<meta name="description" content="Claude Code に、過去の会話の一覧と、作業に合わせて動くドット絵のメンダコを足す無料の追加機能。Windows・Mac 用。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, for people new to computers: warm, slow, nothing assumed
+   IDEA a friendly instruction leaflet that shows the real screen before asking anything
+   PICTURE a drawn mock of the Claude Code window: chat on the left, the list on the right, the mendako in its corner
+   COLOUR night terminal #1b1b22, warm paper #fbf6f1, mendako orange #d97757, sea blue #2b7fa6
+   TYPE DotGothic16 for the name + M PLUS Rounded 1c for text
+   LAYOUT laptop: title + buttons, then the big screen mock; phone: everything stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fbf6f1,#16161c);--ink:light-dark(#2a211c,#efe7df);--soft:light-dark(#5e5249,#bdb2a8);--panel:light-dark(#ffffff,#202029);--line:light-dark(#e6d9cd,#33333f);--accent:#d97757;--sea:light-dark(#2b7fa6,#7fc8e8);--tint:light-dark(#fff1e9,#2a211d)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.8 "M PLUS Rounded 1c",system-ui,sans-serif;margin:0;overflow-x:clip}
+a{color:var(--sea)}
+.band{padding-block:clamp(32px,5vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+.hero{background:#1b1b22;color:#efe7df}
+h1{font:400 clamp(36px,6.5vw,56px)/1.15 "DotGothic16",monospace;margin:0 0 14px}
+.lead{font-size:18px;color:#d8cdc3;margin:0 0 8px;max-width:40em}
+.who{font-size:15px;color:#a99e95;margin:0 0 24px}
+.dl{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 10px}
+.btn{display:inline-flex;flex-direction:column;justify-content:center;min-height:64px;padding:12px 26px;border-radius:14px;font-weight:800;font-size:18px;line-height:1.3;text-decoration:none;transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible{outline:3px solid #7fc8e8;outline-offset:3px}
+.btn small{font-weight:500;font-size:13px;opacity:.85}
+.win{background:var(--accent);color:#fff}
+.mac{color:#efe7df;border:2px solid #7fc8e8}
+.free{font-size:14px;color:#a99e95;margin:6px 0 0}
+/* 画面の見本 */
+.screen{margin-top:34px;border-radius:14px;border:1px solid #3a3a46;background:#24242c;overflow:hidden}
+.bar{display:flex;gap:7px;padding:10px 14px;background:#24242d}
+.bar i{width:11px;height:11px;border-radius:50%;background:#55555f}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);min-height:330px}
+.chat{padding:18px 20px;font:14px/1.7 ui-monospace,Consolas,monospace;color:#cfc6bc;border-right:1px solid #2e2e38}
+.chat p{margin:0 0 10px}
+.me{color:#7fc8e8}
+.side{position:relative;padding:14px 16px 130px;font-size:13px;color:#cfc6bc}
+.side b{display:block;color:#fff;font-size:14px;margin-bottom:6px}
+.row{border-top:1px solid #2e2e38;padding:7px 0}
+.row span{display:block;color:#8f857c;font-size:12px}
+.tag{color:#f0b35a}
+.done{color:#7ccf8a}
+.buddy{position:absolute;right:8px;bottom:6px;width:118px;height:110px;background:url(mendako.png) 0 0/auto 110px no-repeat;image-rendering:pixelated}
+.label{position:absolute;font-size:13px;font-weight:800;background:var(--accent);color:#fff;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.l1{top:10px;right:12px}
+.l2{bottom:118px;right:12px}
+.caption{font-size:14px;color:#a99e95;margin:10px 0 0}
+h2{font-size:clamp(24px,3.4vw,30px);line-height:1.35;margin:0 0 18px}
+h3{font-size:19px;margin:0 0 6px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.card p{margin:0 0 10px;color:var(--soft)}
+.card p:last-child{margin-bottom:0}
+.word{background:var(--tint);border-radius:12px;padding:12px 16px;font-size:15px;color:var(--soft);margin-top:12px}
+.word b{color:var(--ink)}
+.strip{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:12px;margin:6px 0 14px}
+.scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:14px;color:var(--soft);text-align:center;margin-top:-6px}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 18px 52px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center}
+ol.steps li b{display:block}
+ol.steps li span{color:var(--soft);font-size:15px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:15px;background:var(--tint);padding:1px 7px;border-radius:6px;overflow-wrap:anywhere}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 20px;margin-bottom:12px}
+summary{font-weight:800;cursor:pointer}
+details p{margin:10px 0 0;color:var(--soft)}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+footer p{margin:0 0 6px}
+@media(max-width:700px){.cols{grid-template-columns:1fr}.chat{border-right:0;border-bottom:1px solid #2e2e38}.btn{width:100%}.scenes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+  <div class="wrap">
+    <h1>セッション一覧と<br>メンダコ</h1>
+    <p class="lead">Claude Code の画面の右側に「これまでの会話の一覧」を出して、押すだけで前の続きから再開できるようにします。一覧の下には小さなメンダコがいて、Claude の作業に合わせて動きます。</p>
+    <p class="who">Claude Code（文字だけの画面で Claude と話して、パソコンの作業を任せる道具）を使っている人向けです。</p>
+    <div class="dl">
+      <a class="btn win" href="mendako-windows.zip" download>Windows 版をダウンロード<small>押すとすぐに保存されます（約31KB）</small></a>
+      <a class="btn mac" href="mendako-mac.zip" download>Mac 版をダウンロード<small>押すとすぐに保存されます（約31KB）</small></a>
+    </div>
+    <p class="free">無料です。登録もいりません。</p>
+
+    <div class="screen" aria-label="入れたあとの画面の見本">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="cols">
+        <div class="chat">
+          <p class="me">&gt; 見積書の数字を表にまとめて</p>
+          <p>● 見積書を読みました。品目ごとに表にします。</p>
+          <p>● 表を作りました。合計は 128,400 円です。</p>
+          <p class="me">&gt; ありがとう！</p>
+        </div>
+        <div class="side">
+          <span class="label l1">① これまでの会話の一覧</span>
+          <b>最近のセッション</b>
+          <div class="row">見積書の表づくり<span><em class="tag">● 途中</em>　今日 10:20</span></div>
+          <div class="row">会議メモの整理<span><em class="done">✓ 完了</em>　昨日 16:05</span></div>
+          <div class="row">請求書のチェック<span><em class="done">✓ 完了</em>　12/18</span></div>
+          <span class="label l2">② メンダコ</span>
+          <div class="buddy" role="img" aria-label="パソコンを打つメンダコ"></div>
+        </div>
+      </div>
+    </div>
+    <p class="caption">入れたあとの画面の見本です（中の文は例です）。</p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>何ができるの？</h2>
+    <div class="two">
+      <div class="card">
+        <h3>① これまでの会話の一覧</h3>
+        <p>Claude Code は、閉じると前の会話が見えなくなります。これを入れると、画面の右側に、これまでの会話が新しい順に並びます。</p>
+        <p>題名を押すと、その会話の続きから再開できます。それぞれに「何をしていたか」の一言と、「途中」か「完了」かの印が自動で付くので、やりかけの仕事がひと目でわかります。</p>
+        <p>いらない会話は「削除」でゴミ箱へ。間違えて消しても「元に戻す」で戻せます。</p>
+        <div class="word"><b>セッション</b>＝Claude との一回分の会話のこと。一覧の見出しにこの言葉が出ます。</div>
+      </div>
+      <div class="card">
+        <h3>② メンダコ</h3>
+        <img class="strip" src="mendako.png" alt="ドット絵のメンダコの4場面" width="1608" height="330">
+        <div class="scenes"><span>作業中はパソコンを打つ</span><span>暇なときはコーヒー</span><span>うまくいくとハート</span><span>長く暇だと昼寝</span></div>
+        <p style="margin-top:12px">Claude が考えている・作業している・終わった、が見てわかります。ほめると照れ、叱ると謝ります。クリックすると、いろいろな反応を返します。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>入れ方</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Windows の場合</h3>
+        <ol class="steps">
+          <li><b>上の「Windows 版をダウンロード」を押す</b><span>「ダウンロード」フォルダに mendako-windows.zip が保存されます。</span></li>
+          <li><b>保存したファイルを右クリックして「すべて展開」</b><span>Zip（ファイルをひとまとめにした箱）を開けて、中身のフォルダを出します。</span></li>
+          <li><b>出てきたフォルダの中の install.cmd をダブルクリック</b><span>黒い画面が出て、自動で入ります。「確認なしモードにしますか？」と聞かれたら、わからなければ n と打って Enter。</span></li>
+          <li><b>Windows Terminal を開き直して <code>claude</code> と打つ</b><span>右側に一覧とメンダコが出たら完了です。</span></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Mac の場合</h3>
+        <ol class="steps">
+          <li><b>上の「Mac 版をダウンロード」を押す</b><span>「ダウンロード」フォルダに mendako-mac.zip が保存されます。</span></li>
+          <li><b>保存したファイルをダブルクリック</b><span>中身のフォルダが出てきます。</span></li>
+          <li><b>「ターミナル」を開き、<code>bash</code> と空白を1つ打ってから、フォルダの中の install.command を画面にドラッグして Enter</b><span>自動で入ります。「確認なしモードにしますか？」と聞かれたら、わからなければ n。</span></li>
+          <li><b>ターミナルを開き直して <code>claude</code> と打つ</b><span>右側に一覧とメンダコが出たら完了です。</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="word" style="margin-top:20px"><b>もっと楽な入れ方</b>：展開したフォルダで Claude Code を起動して「導入して」と頼むだけでも、Claude が中の説明を読んで入れてくれます。</div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>よくある質問</h2>
+    <details><summary>お金はかかりますか？</summary><p>この追加機能は無料です。ただ、会話ごとの「何をしていたか」の一言を作るときに、Claude のいちばん小さなモデルを少しだけ使います（ふだんの Claude Code の利用分に含まれます）。</p></details>
+    <details><summary>入れるのに必要なものは？</summary><p>Claude Code と、Windows なら Windows Terminal（Windows 11 なら最初から入っています）、Mac ならターミナル。会話を消す・別のタブで開く機能には Node.js という無料の部品が要ります（<a href="https://nodejs.org/ja">nodejs.org</a> から入れられます。なくても一覧とメンダコは動きます）。</p></details>
+    <details><summary>一覧が出ません</summary><p>画面の横幅が狭いと、最初からは出ません。窓を広げるか、Claude Code に <code>/sessions</code> と打つと出ます。Windows では、入れたときに窓が広めに開くよう設定しています。</p></details>
+    <details><summary>安全ですか？ 会話の中身はどこかに送られますか？</summary><p>入るのは自分のパソコンの Claude の設定フォルダだけです。会話の記録を外に送ることはありません。設定を変える前のファイルは、同じ場所に控え（名前の最後に .bak が付いたもの）を残します。中身はすべて公開していて、だれでも読めます。</p></details>
+    <details><summary>やめたい・外したいときは？</summary><p>Claude Code に「セッション一覧とメンダコを外して」と頼めば外せます。自分でやるときは、設定フォルダの中の mods にある session-list と mendako-buddy の2つのフォルダを消し、起動の設定に足された <code>--plugin-dir</code> の部分を消します（入れる前の控えに戻しても同じです）。</p></details>
+    <details><summary>メンダコの絵がくずれて見えます</summary><p>細かい点を描くための特別な文字を使っています。Windows Terminal では正しく出ますが、古いターミナルや文字の種類によっては、くずれることがあります。</p></details>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>無料・オープンソース（MIT ライセンス）。自由に使い・直し・配ってかまいません。中身は <a href="https://github.com/mannequinmob/mannequinmob.github.io">こちら</a> からも読めます。</p>
+    <p>Claude と Claude Code は Anthropic の製品です。この追加機能は個人が作った非公式のもので、Anthropic とは関係ありません。</p>
+  </div>
+</footer>
+
+</body>
+</html>
