@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>セッション一覧とメンダコ</title>
-<meta name="description" content="Claude Code に、過去の会話の一覧と、作業に合わせて動くドット絵のメンダコを足す無料の追加機能。Windows・Mac 用。">
+<meta name="description" content="Claude Code（CLI版）に、過去の会話の一覧と、作業に合わせて動くドット絵のメンダコを足す無料の追加機能。Windows・Mac 用。デスクトップアプリ版では使えません。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=DotGothic16&display=swap" rel="stylesheet">
 <style>
@@ -80,8 +80,8 @@ footer p{margin:0 0 6px}
 <section class="band hero">
   <div class="wrap">
     <h1>セッション一覧と<br>メンダコ</h1>
-    <p class="lead">Claude Code の画面の右側に「これまでの会話の一覧」を出して、押すだけで前の続きから再開できるようにします。一覧の下には小さなメンダコがいて、Claude の作業に合わせて動きます。</p>
-    <p class="who">Claude Code（文字だけの画面で Claude と話して、パソコンの作業を任せる道具）を使っている人向けです。</p>
+    <p class="lead">Claude Code（CLI版）の画面の右側に「これまでの会話の一覧」を出して、押すだけで前の続きから再開できるようにします。一覧の下には小さなメンダコがいて、Claude の作業に合わせて動きます。</p>
+    <p class="who"><b>Claude Code の CLI版</b>（ターミナルの文字だけの画面で Claude と話して、パソコンの作業を任せる道具）を使っている人向けです。<b>デスクトップアプリ版・ブラウザ版では使えません。</b></p>
     <div class="dl">
       <a class="btn win" href="mendako-windows.zip" download>Windows 版をダウンロード<small>押すとすぐに保存されます（約103KB）</small></a>
       <a class="btn mac" href="mendako-mac.zip" download>Mac 版をダウンロード<small>押すとすぐに保存されます（約103KB）</small></a>
@@ -181,7 +181,8 @@ footer p{margin:0 0 6px}
   <div class="wrap">
     <h2>よくある質問</h2>
     <details><summary>お金はかかりますか？</summary><p>この追加機能は無料です。ただ、会話ごとの「何をしていたか」の一言を作るときに、Claude のいちばん小さなモデルを少しだけ使います（ふだんの Claude Code の利用分に含まれます）。</p></details>
-    <details><summary>入れるのに必要なものは？</summary><p>Claude Code と、Windows なら Windows Terminal（Windows 11 なら最初から入っています）、Mac ならターミナル。会話を消す・別のタブで開く機能には Node.js という無料の部品が要ります（<a href="https://nodejs.org/ja">nodejs.org</a> から入れられます。なくても一覧とメンダコは動きます）。</p></details>
+    <details><summary>入れるのに必要なものは？</summary><p>Claude Code の CLI版（ターミナルで <code>claude</code> と打って起動するもの）と、Windows なら Windows Terminal（Windows 11 なら最初から入っています）、Mac ならターミナル。会話を消す・別のタブで開く機能には Node.js という無料の部品が要ります（<a href="https://nodejs.org/ja">nodejs.org</a> から入れられます。なくても一覧とメンダコは動きます）。</p></details>
+    <details><summary>デスクトップアプリ版でも使えますか？</summary><p>使えません。これは Claude Code の CLI版（ターミナルで動くもの）の画面に足す追加機能です。デスクトップアプリ版・ブラウザ版には出ません。</p></details>
     <details><summary>一覧が出ません</summary><p>画面の横幅が狭いと、最初からは出ません。窓を広げるか、Claude Code に <code>/sessions</code> と打つと出ます。Windows では、入れたときに窓が広めに開くよう設定しています。</p></details>
     <details><summary>安全ですか？ 会話の中身はどこかに送られますか？</summary><p>入るのは自分のパソコンの Claude の設定フォルダだけです。会話の記録を外に送ることはありません。設定を変える前のファイルは、同じ場所に控え（名前の最後に .bak が付いたもの）を残します。中身はすべて公開していて、だれでも読めます。</p></details>
     <details><summary>やめたい・外したいときは？</summary><p>Claude Code に「セッション一覧とメンダコを外して」と頼めば外せます。自分でやるときは、設定フォルダの中の mods にある session-list と mendako-buddy の2つのフォルダを消し、起動の設定に足された <code>--plugin-dir</code> の部分を消します（入れる前の控えに戻しても同じです）。</p></details>
